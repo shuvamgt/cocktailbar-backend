@@ -36,3 +36,18 @@ export const deleteACategory = async (id:string  )=>{
         throw new Error ("Unable to delete Category");
     }
 }
+
+export const getCategoryUsingName = async (categoryName:string)=>{
+    try{
+       return  prisma.category.findFirst({
+            where:{
+                name:categoryName
+            },
+            select:{
+                id:true
+            }
+        })
+    }catch{
+        return null
+    }
+}

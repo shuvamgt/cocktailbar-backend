@@ -3,6 +3,20 @@ export interface CreateDrinkInput{
     name:string ,
     slug:string ,
     description:string, 
-    price:GLfloat,
+    price:number,
     category?:string
+}
+
+export interface UpdateDrinkInput {
+    name?: string;
+    slug?: string;
+    description?: string;
+    price?: number;
+    images?: string[];
+    ingredients?: string[];
+    isAlcoholic?: boolean;
+    alcoholContent?: number | null;
+    isAvailable?: boolean;
+    isFeatured?: boolean;
+    categoryId?: string;
 }
