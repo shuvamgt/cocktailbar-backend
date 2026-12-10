@@ -18,5 +18,5 @@ export interface UpdateDrinkInput {
     alcoholContent?: number | null;
     isAvailable?: boolean;
     isFeatured?: boolean;
-    categoryId?: string;
+    category?: string;
 }

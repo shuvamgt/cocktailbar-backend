@@ -35,28 +35,18 @@ export const getAllDrinks = async ()=>{
 
 export const updateADrink = async (id: string, drinkData: UpdateDrinkInput) => {
     try {
-        const { categoryId, ...rest } = drinkData;
+        const { category, ...rest } = drinkData;
+        console.log(drinkData)
         return await prisma.drink.update({
-            where: { id },
+            where: { id:id},
             data: {
                 ...rest,
-                ...(categoryId
-                    ? {
-                        category: {
-                            connect: { id: categoryId }
-                        }
-                    }
-                    : {})
+               
             },
-            include: {
-                category: {
-                    select: {
-                        name: true
-                    }
-                }
-            }
+           
         });
-    } catch {
+    } catch (e){
+        console.log(e)
         return null;
     }
 }

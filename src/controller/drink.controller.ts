@@ -22,12 +22,17 @@ export const fetchDrinks = async (req:Request, res:Response)=>{
 }
 export const updateDrink = async (req: Request, res: Response) => {
     const id = req.params.id;
+   
     if (typeof id !== "string" || !id) {
         return res.status(400).json({ message: "Drink id is required" });
     }
     if (!req.body || Object.keys(req.body).length === 0) {
         return res.status(400).json({ message: "No update data provided" });
     }
+    if (req.body?.name ){
+        req.body.slug = generateSlug(req.body?.name);
+    }
+    console.log(id,req.body);
     const updatedDrink = await updateADrink(id, req.body);
     if (!updatedDrink) {
         return res.status(404).json({ message: "Drink not found or could not be updated" });
@@ -37,10 +42,10 @@ export const updateDrink = async (req: Request, res: Response) => {
 
 export const removeDrink = async (req: Request, res: Response) => {
     const id = req.params.id;
+
     if (typeof id !== "string" || !id) {
         return res.status(400).json({ message: "Drink id is required" });
     }
-
     const deletedDrink = await deleteADrink(id);
     if (!deletedDrink) {
         return res.status(404).json({ message: "Drink not found or could not be deleted" });
