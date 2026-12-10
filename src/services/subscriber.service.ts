@@ -17,12 +17,24 @@ export const addSubscriber = async (email: string) => {
   }
 };
 
-export const deleteSubscriberByEmail = async (email: string) => {
+export const getAllSubscribers = async () => {
+  try {
+    return await prisma.subscriber.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+  } catch(e) {
+    console.log(e)
+    return null;
+  }
+};
+
+export const deleteSubscriberById = async (id: string) => {
   try {
     return await prisma.subscriber.delete({
-      where: { email },
+      where: { id },
     });
-  } catch {
+  } catch(e) {
+    console.log(e)
     return null;
   }
 };
