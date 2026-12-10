@@ -6,6 +6,7 @@ import drinkRouter from "./routes/drinks.route.js";
 import cookieParser from "cookie-parser"
 import categoryRouter from './routes/category.route.js';
 import subscriberRouter from './routes/subscriber.route.js';
+import { getDashboardStats } from './controller/dashboard.controller.js';
 const app = express();
 app.use(cors({
     origin: "http://localhost:3000",
@@ -19,4 +20,5 @@ app.use('/auth', authRouter);
 app.use("/drinks",drinkRouter);
 app.use("/category", categoryRouter);
 app.use("/subscriber", subscriberRouter);
+app.use("/dashboard",getDashboardStats);
 export default app;

@@ -11,3 +11,4 @@ node_modules
 /development
 /src/generated
 debug.log
+.vscode
