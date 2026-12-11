@@ -13,7 +13,7 @@
 
 export interface UpdateEventInput {
   title?: string;
-   time:string
+  time?: string | null;
   slug?: string;
   description?: string | null;
   image?: string | null;

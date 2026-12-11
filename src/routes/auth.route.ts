@@ -1,5 +1,5 @@
 import {Router } from 'express';
-import { handleLogin ,checkCookieLogin} from '../controller/auth.controller.js';
+import { handleLogin ,checkCookieLogin,changePassword} from '../controller/auth.controller.js';
 import {body} from 'express-validator';
 import { authenticate } from '../middleware/authenticate.js';
 
@@ -11,4 +11,5 @@ authRouter.post('/login',[body('email').isEmail().withMessage('Invalid email add
     handleLogin
 );
 authRouter.get("/me",authenticate,checkCookieLogin);
+authRouter.put("/change-password", authenticate, changePassword);
 export default authRouter;
