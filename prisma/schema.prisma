@@ -58,3 +58,52 @@ model Subscriber {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+model BarInfo{
+  id    String @id @default(uuid())
+  name  String @unique
+  address String?
+  about String? 
+  phone String? 
+  // socialLinks SocialLinks[]
+}
+// model SocialLinks{
+//   id String @id @default(uuid())
+//   name String 
+//   BarInfoId String 
+//   BarInfo BarInfo  @relation(fields: [BarInfoId] , references: [id])
+// }
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+}
+model Reservation{
+  id String @id @default(uuid()) 
+  name String 
+  email String 
+  phone String 
+  guests Int 
+  date DateTime
+  message String? 
+  status ReservationStatus @default(PENDING)
+  createdAt DateTime  @default(now())
+  updateAt DateTime @updatedAt
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  description String?   @db.Text
+  image       String?
+  startDate   DateTime
+  endDate     DateTime?
+  time        String?
+  location    String?
+  isPublished Boolean?  @default(false)
+  isCancelled Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

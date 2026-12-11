@@ -1,9 +1,7 @@
 import type { Request, Response}from "express";
 import {getAllCategory, addACategory , udpateACategory, deleteACategory} from "../services/category.service.js"
 import {generateSlug} from "../utils/slugGenerator.js";
-import { isArray } from "node:util";
 export const fetchCategory =async  (req:Request,res:Response)=>{
-    
     try{
         let categories  = await getAllCategory();
         if (!categories || categories.length === 0){
@@ -11,10 +9,9 @@ export const fetchCategory =async  (req:Request,res:Response)=>{
                 message: "No Categories Found"
             });
         } 
-      
         res.json({
             data:categories
-        })
+        });
     }catch{
         throw Error ("Couldn't Fetch Category")
     }
@@ -63,7 +60,7 @@ export const deleteCategory =async (req:Request, res:Response ) =>{
     if(typeof req.params.id === "string"){
          categoryId = req.params.id;
     }
-    console.log(categoryId)
+
     try{
 
         await deleteACategory(categoryId);
@@ -75,5 +72,4 @@ export const deleteCategory =async (req:Request, res:Response ) =>{
             message:"Couldn't Delete Category"
         });
     }
-
 }
