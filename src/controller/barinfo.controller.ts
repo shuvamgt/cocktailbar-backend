@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { getBarInfo, saveBarInfo } from "../services/barinfo.service.js";
-import type { SocialLinkInput } from "../types/barinfo.js";
+import type { OpeningHourInput, SocialLinkInput } from "../types/barinfo.js";
 
 const clean = (value: unknown): string | null => {
   if (typeof value !== "string") return null;
@@ -42,6 +42,33 @@ export const updateBarInfo = async (req: Request, res: Response) => {
       })
       .filter((link: SocialLinkInput | null): link is SocialLinkInput => link !== null);
 
+    const rawOpeningHour = Array.isArray(req.body?.openingHour)
+      ? req.body.openingHour
+      : Array.isArray(req.body?.openingHours)
+        ? req.body.openingHours
+        : [];
+    const openingHour = rawOpeningHour
+      .map((hour: unknown) => {
+        const from = clean((hour as { from?: unknown })?.from);
+        if (!from) return null;
+
+        const isClosed = (hour as { isClosed?: unknown })?.isClosed;
+        const closed = typeof isClosed === "boolean" ? isClosed : false;
+        const openingTime = clean((hour as { openingTime?: unknown })?.openingTime);
+        const closingTime = clean((hour as { closingTime?: unknown })?.closingTime);
+
+        if (!closed && (!openingTime || !closingTime)) return null;
+
+        return {
+          from,
+          to: clean((hour as { to?: unknown })?.to),
+          openingTime: openingTime ?? "",
+          closingTime: closingTime ?? "",
+          isClosed: closed,
+        };
+      })
+      .filter((hour: OpeningHourInput | null): hour is OpeningHourInput => hour !== null);
+
     const bar = await saveBarInfo({
       name,
       email: clean(req.body?.email),
@@ -50,6 +77,7 @@ export const updateBarInfo = async (req: Request, res: Response) => {
       phone: clean(req.body?.phone),
       logoUrl: clean(req.body?.logoUrl),
       socialLinks,
+      openingHour,
     });
 
     return res.json({

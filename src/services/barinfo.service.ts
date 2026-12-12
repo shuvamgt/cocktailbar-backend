@@ -1,12 +1,15 @@
 import { prisma } from "../config/prisma.js";
 import type { UpdateBarInfoInput } from "../types/barinfo.js";
 
-const includeSocialLinks = { socialLinks: true } as const;
+const includeBarInfo = {
+  socialLinks: true,
+  openingHour: { orderBy: { from: "asc" } },
+} as const;
 
 export const getBarInfo = async () => {
   return prisma.barInfo.findFirst({
     orderBy: { id: "asc" },
-    include: includeSocialLinks,
+    include: includeBarInfo,
   });
 };
 
@@ -18,6 +21,25 @@ export const saveBarInfo = async (data: UpdateBarInfoInput) => {
   const socialLinks = (data.socialLinks ?? [])
     .map((link) => ({ name: link.name.trim(), url: link.url.trim() }))
     .filter((link) => link.name && link.url);
+
+  const openingHour = (data.openingHour ?? [])
+    .map((hour) => {
+      const from = hour.from.trim();
+      const openingTime = hour.openingTime.trim();
+      const closingTime = hour.closingTime.trim();
+      const isClosed = Boolean(hour.isClosed);
+
+      if (!from || (!isClosed && (!openingTime || !closingTime))) return null;
+
+      return {
+        from,
+        to: hour.to?.trim() || null,
+        openingTime,
+        closingTime,
+        isClosed,
+      };
+    })
+    .filter((hour) => hour !== null);
 
   if (existing) {
     return prisma.barInfo.update({
@@ -33,8 +55,12 @@ export const saveBarInfo = async (data: UpdateBarInfoInput) => {
           deleteMany: {},
           create: socialLinks,
         },
+        openingHour: {
+          deleteMany: {},
+          create: openingHour,
+        },
       },
-      include: includeSocialLinks,
+      include: includeBarInfo,
     });
   }
 
@@ -49,7 +75,10 @@ export const saveBarInfo = async (data: UpdateBarInfoInput) => {
       socialLinks: {
         create: socialLinks,
       },
+      openingHour: {
+        create: openingHour,
+      },
     },
-    include: includeSocialLinks,
+    include: includeBarInfo,
   });
 };

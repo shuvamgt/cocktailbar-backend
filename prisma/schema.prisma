@@ -67,6 +67,7 @@ model BarInfo{
   about String? 
   phone String? 
   socialLinks SocialLinks[]
+  openingHour OpeningHour[]
   logoUrl String?
   
 }
@@ -119,4 +120,6 @@ model OpeningHour{
   openingTime  String 
   closingTime String 
   isClosed Boolean? @default(false)
+  BarInfoId String
+  BarInfo BarInfo  @relation(fields:[BarInfoId], references: [id],onDelete: Cascade )
 }
