@@ -34,6 +34,7 @@ model Drink {
   alcoholContent Float?
   isAvailable    Boolean  @default(true)
   isFeatured     Boolean  @default(false)
+  tag String? 
   categoryId     String
   category       Category @relation(fields: [categoryId], references: [id])
   createdAt      DateTime @default(now())
@@ -83,14 +84,15 @@ enum ReservationStatus {
   CONFIRMED
   REJECTED
   CANCELLED
+  COMPLETED
 }
 model Reservation{
   id String @id @default(uuid()) 
   name String 
-  // email String 
   phone String 
   guests Int 
   date DateTime
+
   message String? 
   status ReservationStatus @default(PENDING)
   createdAt DateTime  @default(now())

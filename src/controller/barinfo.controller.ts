@@ -11,7 +11,7 @@ const clean = (value: unknown): string | null => {
 export const fetchBarInfo = async (_req: Request, res: Response) => {
   try {
     const bar = await getBarInfo();
-
+    console.log(bar)
     return res.json({
       data: bar,
     });
