@@ -125,3 +125,26 @@ model OpeningHour{
   BarInfoId String
   BarInfo BarInfo  @relation(fields:[BarInfoId], references: [id],onDelete: Cascade )
 }
+
+
+model Page{
+  id String @id @default(uuid())
+  name String 
+  slug String @unique
+  isPublished Boolean @default(false)
+  sections PageSection []
+  createdAt DateTime  @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model PageSection {
+  id String @id @default(uuid()) 
+  PageId  String
+  type String 
+  content Json
+  position Int @default(0)
+  isVisible Boolean @default(true)
+
+  Page Page @relation(fields: [PageId], references: [id], onDelete: Cascade)
+}

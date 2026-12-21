@@ -3,7 +3,10 @@ import { addSubscriber, deleteSubscriberById, getAllSubscribers } from "../servi
 
 export const createSubscriber = async (req: Request, res: Response) => {
   const email = (req.body?.email ?? req.body?.emailId) as string | undefined;
-
+  const secondaryEmail = (req.body?.secondaryEmail) as string | undefined
+  if (secondaryEmail !== undefined ){
+    return res.status(200).json({message:"Your Email has been saved"})
+  }
   if (!email || typeof email !== "string") {
     return res.status(400).json({ message: "Email is required" });
   }

@@ -5,7 +5,7 @@ import { authenticate } from "../middleware/authenticate.js";
 const subscriberRouter = Router();
 
 subscriberRouter.get("/fetch", fetchSubscribers);
-subscriberRouter.post("/add",authenticate ,createSubscriber);
+subscriberRouter.post("/add" ,createSubscriber);
 subscriberRouter.delete("/remove/:id",
     authenticate , deleteSubscriber);
 
