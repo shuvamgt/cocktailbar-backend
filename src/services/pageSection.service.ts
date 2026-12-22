@@ -16,13 +16,11 @@ export interface UpdatePageSectionInput {
   isVisible?: boolean;
 }
 
-export const getAllSectionsOfPage = async (pageId:string) => {
+export const getAllSectionsOfPage = async (pageId: string) => {
   try {
     return await prisma.pageSection.findMany({
-      orderBy: [{ PageId: "asc" }, { position: "asc" }],
-      where:{
-        id:pageId
-      }
+      where: { PageId: pageId },
+      orderBy: { position: "asc" },
     });
   } catch (e) {
     console.log("Error fetching page sections:", e);
