@@ -11,7 +11,7 @@ const clean = (value: unknown): string | null => {
 export const fetchBarInfo = async (_req: Request, res: Response) => {
   try {
     const bar = await getBarInfo();
-    console.log(bar)
+    // console.log(bar)
     return res.json({
       data: bar,
     });
@@ -68,7 +68,11 @@ export const updateBarInfo = async (req: Request, res: Response) => {
         };
       })
       .filter((hour: OpeningHourInput | null): hour is OpeningHourInput => hour !== null);
-
+    req.body?.logoUrl
+    if (req.body.logoUrl){
+      req.body.logoUrl = req.body.logoUrl.slice(22,60)
+      console.log(req.body.logoUrl);
+    }
     const bar = await saveBarInfo({
       name,
       email: clean(req.body?.email),

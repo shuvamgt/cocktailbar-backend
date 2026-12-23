@@ -25,10 +25,9 @@ app.use(cookieParser());
 app.use(express.json());
 dotenv.config();
 
-// Serve uploaded files statically (e.g. /uploads/<filename>)
+
 app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
 
-// Generic image upload (returns a public URL). Used by CMS image fields.
 app.post('/upload', authenticate, upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No image file provided' });
