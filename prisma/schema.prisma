@@ -7,9 +7,11 @@ generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
+
 datasource db {
   provider = "postgresql"
 }
+
 model Category {
   id          String   @id @default(cuid())
   name        String   @unique
@@ -34,51 +36,53 @@ model Drink {
   alcoholContent Float?
   isAvailable    Boolean  @default(true)
   isFeatured     Boolean  @default(false)
-  tag String? 
+  tag            String?
   categoryId     String
   category       Category @relation(fields: [categoryId], references: [id])
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
 model User {
   id        String   @id @default(cuid())
   name      String
   email     String   @unique
   password  String
-  role      String     @default("USER")
+  role      String   @default("USER")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Subscriber {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  isSubscribed  Boolean  @default(true)
-  subscribedAt  DateTime @default(now())
+  id             String    @id @default(uuid())
+  email          String    @unique
+  isSubscribed   Boolean   @default(true)
+  subscribedAt   DateTime  @default(now())
   unsubscribedAt DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
-model BarInfo{
-  id    String @id @default(uuid())
-  name  String @unique
-  email String?
-  address String?
-  about String? 
-  phone String? 
+model BarInfo {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  email       String?
+  address     String?
+  about       String?
+  phone       String?
   socialLinks SocialLinks[]
   openingHour OpeningHour[]
-  logoUrl String?
-  
+  logoUrl     String?
 }
-model SocialLinks{
-  id String @id @default(uuid())
-  name String 
-  url String
-  BarInfoId String 
-  BarInfo BarInfo  @relation(fields: [BarInfoId] , references: [id], onDelete: Cascade)
+
+model SocialLinks {
+  id        String  @id @default(uuid())
+  name      String
+  url       String
+  BarInfoId String
+  BarInfo   BarInfo @relation(fields: [BarInfoId], references: [id], onDelete: Cascade)
 }
+
 enum ReservationStatus {
   PENDING
   CONFIRMED
@@ -86,23 +90,24 @@ enum ReservationStatus {
   CANCELLED
   COMPLETED
 }
-model Reservation{
-  id String @id @default(uuid()) 
-  name String 
-  phone String 
-  guests Int 
-  date DateTime
 
-  message String? 
-  status ReservationStatus @default(PENDING)
-  createdAt DateTime  @default(now())
-  updateAt DateTime @updatedAt
+model Reservation {
+  id     String   @id @default(uuid())
+  name   String
+  phone  String
+  guests Int
+  date   DateTime
+
+  message   String?
+  status    ReservationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updateAt  DateTime          @updatedAt
 }
 
 model Event {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   title       String
-  slug        String   @unique
+  slug        String    @unique
   description String?   @db.Text
   image       String?
   startDate   DateTime
@@ -110,41 +115,75 @@ model Event {
   time        String?
   location    String?
   isPublished Boolean?  @default(false)
-  isCancelled Boolean? @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isCancelled Boolean?  @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
-model OpeningHour{
-  id String @id @default(uuid())
-  from String 
-  to String? 
-  openingTime  String 
-  closingTime String 
-  isClosed Boolean? @default(false)
-  BarInfoId String
-  BarInfo BarInfo  @relation(fields:[BarInfoId], references: [id],onDelete: Cascade )
+model OpeningHour {
+  id          String   @id @default(uuid())
+  from        String
+  to          String?
+  openingTime String
+  closingTime String
+  isClosed    Boolean? @default(false)
+  BarInfoId   String
+  BarInfo     BarInfo  @relation(fields: [BarInfoId], references: [id], onDelete: Cascade)
 }
 
-
-model Page{
-  id String @id @default(uuid())
-  name String 
-  slug String @unique
-  isPublished Boolean @default(false)
-  sections PageSection []
-  createdAt DateTime  @default(now())
-  updatedAt DateTime @updatedAt
+model Page {
+  id          String        @id @default(uuid())
+  name        String
+  slug        String        @unique
+  isPublished Boolean       @default(false)
+  sections    PageSection[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 }
-
 
 model PageSection {
-  id String @id @default(uuid()) 
-  PageId  String
-  type String 
-  content Json
-  position Int @default(0)
+  id        String  @id @default(uuid())
+  PageId    String
+  type      String
+  content   Json
+  position  Int     @default(0)
   isVisible Boolean @default(true)
 
   Page Page @relation(fields: [PageId], references: [id], onDelete: Cascade)
+}
+
+model Membership {
+  id               String         @id @default(uuid())
+  userId           String
+  isActive         Boolean        @default(true)
+  membershipPlan   MembershipPlan @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
+  membershipPlanId String
+  expiryDate       DateTime
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model MembershipPlan {
+  id                String             @id @default(uuid())
+  name              String             @unique
+  description       String
+  price             Float
+  duration          Int
+  memberships       Membership[]
+  membershipRewards MembershipReward[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model MembershipReward {
+  id               String         @id @default(uuid())
+  name             String         @unique
+  description      String
+  rewardType       String?
+  quantity         Int?
+  isPublished      Boolean        @default(true)
+  membershipPlanId String
+  membershipPlan   MembershipPlan @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 }
