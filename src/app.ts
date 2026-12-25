@@ -15,12 +15,12 @@ import pageSectionRouter from './routes/pageSection.route.js';
 import { getDashboardStats } from './controller/dashboard.controller.js';
 import upload from './middleware/upload.js';
 import { authenticate } from './middleware/authenticate.js';
-
+import memebershipRouter from './routes/membership.route.js';
 const app = express();
 app.use(cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  }));
+  origin: "http://localhost:3000",
+  credentials: true,
+}));
 app.use(cookieParser());
 app.use(express.json());
 dotenv.config();
@@ -36,7 +36,7 @@ app.post('/upload', authenticate, upload.single('image'), (req, res) => {
   const baseUrl = `${req.protocol}://${req.get('host')}`;
   const url = `${baseUrl}/uploads/${req.file.filename}`;
   console.log(url);
-    return res.status(201).json({
+  return res.status(201).json({
     message: 'Image uploaded',
     url,
     filename: req.file.filename,
@@ -44,7 +44,7 @@ app.post('/upload', authenticate, upload.single('image'), (req, res) => {
 });
 
 app.use('/auth', authRouter);
-app.use("/drinks",drinkRouter);
+app.use("/drinks", drinkRouter);
 app.use("/category", categoryRouter);
 app.use("/subscriber", subscriberRouter);
 app.use("/events", eventRouter);
@@ -53,5 +53,5 @@ app.use("/reservation", reservationRouter);
 app.use("/pages", pageRouter);
 app.use("/page-sections", pageSectionRouter);
 app.get("/dashboard", getDashboardStats);
-
+app.use("/membership", memebershipRouter);
 export default app;

@@ -154,7 +154,8 @@ model PageSection {
 
 model Membership {
   id               String         @id @default(uuid())
-  userId           String
+  email            String
+  phoneNumber      String
   isActive         Boolean        @default(true)
   membershipPlan   MembershipPlan @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
   membershipPlanId String
@@ -166,6 +167,7 @@ model Membership {
 model MembershipPlan {
   id                String             @id @default(uuid())
   name              String             @unique
+  slug              String             @unique
   description       String
   price             Float
   duration          Int
@@ -178,6 +180,7 @@ model MembershipPlan {
 model MembershipReward {
   id               String         @id @default(uuid())
   name             String         @unique
+  slug             String         @unique
   description      String
   rewardType       String?
   quantity         Int?

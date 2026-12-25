@@ -6,5 +6,5 @@ const barInfoRouter = Router();
 
 barInfoRouter.get("/fetch", fetchBarInfo);
 barInfoRouter.put("/update", authenticate, updateBarInfo);
-
+ 
 export default barInfoRouter;
