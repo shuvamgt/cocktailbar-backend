@@ -1,11 +1,6 @@
 import { prisma } from "../config/prisma.js"
-export interface MembershipPlanInput {
-    name: string,
-    slug: string,
-    description: string,
-    price: number,
-    duration: number
-}
+import type { MembershipPlanInput, MembershipRewardInput } from "../types/membership.js"
+
 
 export const getAllMembers = async () => {
     try {
@@ -38,4 +33,20 @@ export const addAPlan = async (membershipPlan: MembershipPlanInput) => {
     } catch (e) {
         console.log("Error at membership service: ", e)
     }
+}
+
+export const addReward = async (membershipReward: MembershipRewardInput) => {
+    try {
+        const reward = await prisma.membershipReward.create({
+            data: membershipReward
+        });
+        return reward;
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
+export {
+    MembershipPlanInput, MembershipRewardInput
 }

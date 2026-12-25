@@ -55,7 +55,36 @@ export const handleAddAPlan = async (req: Request, res: Response) => {
 export const fetchAllRewards = async (req: Request, res: Response) => {
     res.json({ message: "Fetched all rewards" });
 }
+type MembershipRewardRequest = {
+    name: string,
+    slug: string,
+    description: string,
+    rewardType?: string,
+    quantity?: number,
+}
+export const addAReward = async (req: Request, res: Response) => {
+    const {
+        name, description, rewardType, quantity, membershipPlanId,
+    } = req.body;
 
-export const addAReward = async (re: Request, res: Response) => {
+    let model: MembershipRewardRequest = {
+        name: "",
+        slug: "",
+        description: ""
+    }
+    if (!name || !description || !membershipPlanId) {
+        return res.json({
+            message: "Name, description and membership plan must be provided"
+        });
+    }
+    model.name = name;
+    model.slug = generateSlug(name);
+    model.description = description;
+    if (rewardType) {
+        model.rewardType = rewardType
+    }
+    if (quantity) {
+        model.quantity = quantity
+    }
     res.json({ message: "Added A Reward" });
 }
