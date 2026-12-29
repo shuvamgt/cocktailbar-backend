@@ -7,12 +7,19 @@ import {
     getPlanById,
     addAPlan,
     getAllPlans,
+    updatePlanById,
     deletePlanById,
     addReward,
     getAllRewards,
     deleteRewardById,
 } from "../services/memebership.service.js";
-import type { MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput } from "../services/memebership.service.js"
+import type {
+    MembershipInput,
+    MembershipPlanInput,
+    MembershipRewardInput,
+    UpdateMembershipInput,
+    UpdateMembershipPlanInput,
+} from "../services/memebership.service.js"
 import type { MembershipStatus } from "../types/membership.js";
 import { generateSlug } from "../utils/slugGenerator.js";
 
@@ -145,14 +152,13 @@ export const fetchAllPlans = async (req: Request, res: Response) => {
 export const handleAddAPlan = async (req: Request, res: Response) => {
     try {
 
-        const { name, description, price, duration } = req.body;
+        const { name, description, price, duration, isFeatured } = req.body;
         console.log(req.body);
         if (!name || !description || !price || !duration) {
             return res.status(401).json({
                 message: "name , description, price , duration are required"
             });
         }
-
         let model: MembershipPlanInput = {
             name: name,
             description: description,
@@ -161,6 +167,10 @@ export const handleAddAPlan = async (req: Request, res: Response) => {
             duration: duration * 24 * 60 * 60,
 
         }
+        if (typeof isFeatured === "boolean") {
+            model.isFeatured = isFeatured
+        }
+
         await addAPlan(model);
         return res.json({ message: "Plan Added Successfully" })
     } catch (e) {
@@ -168,6 +178,65 @@ export const handleAddAPlan = async (req: Request, res: Response) => {
         return res.status(500).json({ message: "Failed to Add Plan" })
     }
 
+}
+
+export const updatePlan = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        if (!id || typeof id !== "string") {
+            return res.status(400).json({ message: "Plan id is required" });
+        }
+
+        if (!req.body || Object.keys(req.body).length === 0) {
+            return res.status(400).json({ message: "No update data provided" });
+        }
+
+        const { name, description, price, duration, isFeatured } = req.body;
+        const data: UpdateMembershipPlanInput = {};
+
+        if (name !== undefined) {
+            const trimmedName = String(name).trim();
+            if (!trimmedName) {
+                return res.status(400).json({ message: "name cannot be empty" });
+            }
+            data.name = trimmedName;
+            data.slug = generateSlug(trimmedName);
+        }
+        if (description !== undefined) {
+            data.description = String(description).trim();
+        }
+        if (price !== undefined) {
+            const parsedPrice = Number(price);
+            if (Number.isNaN(parsedPrice) || parsedPrice < 0) {
+                return res.status(400).json({ message: "price must be a valid non-negative number" });
+            }
+            data.price = parsedPrice;
+        }
+        if (duration !== undefined) {
+            const parsedDuration = Number(duration);
+            if (Number.isNaN(parsedDuration) || parsedDuration <= 0) {
+                return res.status(400).json({ message: "duration must be a positive number" });
+            }
+            data.duration = parsedDuration * 24 * 60 * 60;
+        }
+        if (typeof isFeatured === "boolean") {
+            data.isFeatured = isFeatured;
+        }
+
+        if (Object.keys(data).length === 0) {
+            return res.status(400).json({ message: "No valid update fields provided" });
+        }
+
+        const updated = await updatePlanById(id, data);
+        if (!updated) {
+            return res.status(404).json({ message: "Plan not found or failed to update" });
+        }
+
+        return res.status(200).json({ message: "Plan updated successfully", data: updated });
+    } catch (e) {
+        console.log("Error At Membership Controller", e);
+        return res.status(500).json({ message: "Failed to update plan" });
+    }
 }
 
 export const fetchAllRewards = async (req: Request, res: Response) => {

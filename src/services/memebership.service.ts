@@ -1,5 +1,11 @@
 import { prisma } from "../config/prisma.js"
-import type { MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput } from "../types/membership.js"
+import type {
+    MembershipInput,
+    MembershipPlanInput,
+    MembershipRewardInput,
+    UpdateMembershipInput,
+    UpdateMembershipPlanInput,
+} from "../types/membership.js"
 
 
 export const getAllMembers = async () => {
@@ -70,6 +76,12 @@ export const getAllPlans = async () => {
                 },
             },
         });
+        plans.map((items) => {
+            return {
+                ...items,
+                duration: items.duration * 60 * 60 * 24
+            }
+        })
         return plans
     } catch (e) {
         console.log("Error at membership service: ", e)
@@ -140,6 +152,30 @@ export const updateMemberById = async (id: string, data: UpdateMembershipInput) 
     }
 }
 
+export const updatePlanById = async (id: string, data: UpdateMembershipPlanInput) => {
+    try {
+        return await prisma.membershipPlan.update({
+            where: { id },
+            data,
+            include: {
+                membershipRewards: {
+                    where: { isPublished: true },
+                    select: {
+                        id: true,
+                        name: true,
+                        description: true,
+                        rewardType: true,
+                        quantity: true,
+                    },
+                },
+            },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
 export const deleteMemberById = async (id: string) => {
     try {
         return await prisma.membership.delete({
@@ -174,5 +210,5 @@ export const deleteRewardById = async (id: string) => {
 }
 
 export {
-    MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput
+    MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput, UpdateMembershipPlanInput
 }

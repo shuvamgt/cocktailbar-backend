@@ -34,4 +34,14 @@ export interface MembershipPlanInput {
     description: string,
     price: number,
     duration: number
+    isFeatured?: Boolean
+}
+
+export interface UpdateMembershipPlanInput {
+    name?: string,
+    slug?: string,
+    description?: string,
+    price?: number,
+    duration?: number,
+    isFeatured?: boolean,
 }
