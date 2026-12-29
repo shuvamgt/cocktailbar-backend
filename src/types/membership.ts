@@ -1,9 +1,23 @@
+export type MembershipStatus = "PENDING" | "PAYMENT_CONFIRMED" | "REJECTED" | "CANCELLED";
+
 export interface MembershipInput {
+    name?: string,
     email: string,
     phoneNumber: string,
     membershipPlanId: string,
     expiryDate: Date,
-    isActive?: boolean
+    isActive?: boolean,
+    status?: MembershipStatus,
+}
+
+export interface UpdateMembershipInput {
+    name?: string,
+    email?: string,
+    phoneNumber?: string,
+    membershipPlanId?: string,
+    expiryDate?: Date,
+    isActive?: boolean,
+    status?: MembershipStatus,
 }
 export interface MembershipRewardInput {
     name: string,

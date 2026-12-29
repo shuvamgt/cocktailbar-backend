@@ -152,16 +152,25 @@ model PageSection {
   Page Page @relation(fields: [PageId], references: [id], onDelete: Cascade)
 }
 
+enum MembershipStatus {
+  PENDING
+  PAYMENT_CONFIRMED
+  REJECTED
+  CANCELLED
+}
+
 model Membership {
-  id               String         @id @default(uuid())
+  id               String           @id @default(uuid())
+  name             String           @default("")
   email            String
   phoneNumber      String
-  isActive         Boolean        @default(true)
-  membershipPlan   MembershipPlan @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
+  status           MembershipStatus @default(PENDING)
+  isActive         Boolean          @default(false)
+  membershipPlan   MembershipPlan   @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
   membershipPlanId String
   expiryDate       DateTime
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 }
 
 model MembershipPlan {

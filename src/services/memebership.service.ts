@@ -1,5 +1,5 @@
 import { prisma } from "../config/prisma.js"
-import type { MembershipInput, MembershipPlanInput, MembershipRewardInput } from "../types/membership.js"
+import type { MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput } from "../types/membership.js"
 
 
 export const getAllMembers = async () => {
@@ -56,7 +56,20 @@ export const getPlanById = async (id: string) => {
 
 export const getAllPlans = async () => {
     try {
-        let plans = await prisma.membershipPlan.findMany();
+        let plans = await prisma.membershipPlan.findMany({
+            include: {
+                membershipRewards: {
+                    where: { isPublished: true },
+                    select: {
+                        id: true,
+                        name: true,
+                        description: true,
+                        rewardType: true,
+                        quantity: true,
+                    },
+                },
+            },
+        });
         return plans
     } catch (e) {
         console.log("Error at membership service: ", e)
@@ -107,6 +120,26 @@ export const addReward = async (membershipReward: MembershipRewardInput) => {
     }
 }
 
+export const updateMemberById = async (id: string, data: UpdateMembershipInput) => {
+    try {
+        return await prisma.membership.update({
+            where: { id },
+            data,
+            include: {
+                membershipPlan: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
 export const deleteMemberById = async (id: string) => {
     try {
         return await prisma.membership.delete({
@@ -141,5 +174,5 @@ export const deleteRewardById = async (id: string) => {
 }
 
 export {
-    MembershipInput, MembershipPlanInput, MembershipRewardInput
+    MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput
 }

@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import {
     getAllMembers,
     addMember,
+    updateMemberById,
     deleteMemberById,
     getPlanById,
     addAPlan,
@@ -11,8 +12,11 @@ import {
     getAllRewards,
     deleteRewardById,
 } from "../services/memebership.service.js";
-import type { MembershipInput, MembershipPlanInput, MembershipRewardInput } from "../services/memebership.service.js"
+import type { MembershipInput, MembershipPlanInput, MembershipRewardInput, UpdateMembershipInput } from "../services/memebership.service.js"
+import type { MembershipStatus } from "../types/membership.js";
 import { generateSlug } from "../utils/slugGenerator.js";
+
+const VALID_MEMBERSHIP_STATUSES: MembershipStatus[] = ["PENDING", "PAYMENT_CONFIRMED", "REJECTED", "CANCELLED"];
 export const fetchAllMembers = async (req: Request, res: Response) => {
     let members = await getAllMembers();
     if (!members) {
@@ -26,7 +30,7 @@ export const fetchAllMembers = async (req: Request, res: Response) => {
 }
 export const addAMember = async (req: Request, res: Response) => {
     try {
-        const { email, phoneNumber, membershipPlanId, expiryDate, isActive } = req.body;
+        const { name, email, phoneNumber, membershipPlanId, expiryDate, isActive, status } = req.body;
 
         if (!phoneNumber || !membershipPlanId) {
             return res.status(400).json({
@@ -41,6 +45,17 @@ export const addAMember = async (req: Request, res: Response) => {
             });
         }
 
+        let normalizedStatus: MembershipStatus = "PENDING";
+        if (status !== undefined) {
+            const upper = String(status).toUpperCase() as MembershipStatus;
+            if (!VALID_MEMBERSHIP_STATUSES.includes(upper)) {
+                return res.status(400).json({
+                    message: `status must be one of: ${VALID_MEMBERSHIP_STATUSES.join(", ")}`,
+                });
+            }
+            normalizedStatus = upper;
+        }
+
         const parsedExpiry = expiryDate ? new Date(expiryDate) : null;
         const computedExpiry =
             parsedExpiry && !Number.isNaN(parsedExpiry.getTime())
@@ -48,15 +63,14 @@ export const addAMember = async (req: Request, res: Response) => {
                 : new Date(Date.now() + plan.duration * 1000);
 
         const model: MembershipInput = {
+            name: typeof name === "string" ? name.trim() : "",
             email: typeof email === "string" ? email.trim() : "",
             phoneNumber: String(phoneNumber).trim(),
             membershipPlanId,
             expiryDate: computedExpiry,
+            status: normalizedStatus,
+            isActive: typeof isActive === "boolean" ? isActive : normalizedStatus === "PAYMENT_CONFIRMED",
         };
-
-        if (typeof isActive === "boolean") {
-            model.isActive = isActive;
-        }
 
         const member = await addMember(model);
         if (!member) {
@@ -67,6 +81,58 @@ export const addAMember = async (req: Request, res: Response) => {
     } catch (e) {
         console.log("Error At Membership Controller", e);
         return res.status(500).json({ message: "Failed to add member" });
+    }
+}
+
+export const updateMember = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        if (!id || typeof id !== "string") {
+            return res.status(400).json({ message: "Member id is required" });
+        }
+
+        if (!req.body || Object.keys(req.body).length === 0) {
+            return res.status(400).json({ message: "No update data provided" });
+        }
+
+        const { name, email, phoneNumber, membershipPlanId, expiryDate, isActive, status } = req.body;
+        const data: UpdateMembershipInput = {};
+
+        if (name !== undefined) data.name = String(name).trim();
+        if (email !== undefined) data.email = String(email).trim();
+        if (phoneNumber !== undefined) data.phoneNumber = String(phoneNumber).trim();
+        if (membershipPlanId !== undefined) data.membershipPlanId = membershipPlanId;
+        if (expiryDate !== undefined && expiryDate !== "") {
+            const parsedExpiry = new Date(expiryDate);
+            if (Number.isNaN(parsedExpiry.getTime())) {
+                return res.status(400).json({ message: "expiryDate must be a valid date" });
+            }
+            data.expiryDate = parsedExpiry;
+        }
+        if (typeof isActive === "boolean") data.isActive = isActive;
+
+        if (status !== undefined) {
+            const upper = String(status).toUpperCase() as MembershipStatus;
+            if (!VALID_MEMBERSHIP_STATUSES.includes(upper)) {
+                return res.status(400).json({
+                    message: `status must be one of: ${VALID_MEMBERSHIP_STATUSES.join(", ")}`,
+                });
+            }
+            data.status = upper;
+            if (typeof isActive !== "boolean") {
+                data.isActive = upper === "PAYMENT_CONFIRMED";
+            }
+        }
+
+        const updated = await updateMemberById(id, data);
+        if (!updated) {
+            return res.status(404).json({ message: "Member not found or failed to update" });
+        }
+
+        return res.status(200).json({ message: "Member updated successfully", data: updated });
+    } catch (e) {
+        console.log("Error At Membership Controller", e);
+        return res.status(500).json({ message: "Failed to update member" });
     }
 }
 export const fetchAllPlans = async (req: Request, res: Response) => {

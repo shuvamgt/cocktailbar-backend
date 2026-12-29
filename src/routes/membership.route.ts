@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
     fetchAllMembers,
     addAMember,
+    updateMember,
     deleteMember,
     fetchAllPlans,
     handleAddAPlan,
@@ -14,6 +15,7 @@ import {
 const memebershipRouter = Router();
 memebershipRouter.get("/fetch/members", fetchAllMembers)
 memebershipRouter.post("/add/member", addAMember)
+memebershipRouter.put("/update/member/:id", updateMember)
 memebershipRouter.delete("/delete/member/:id", deleteMember)
 memebershipRouter.get("/fetch/plans", fetchAllPlans)
 memebershipRouter.post("/add/plans", handleAddAPlan)
