@@ -1,16 +1,56 @@
 import { prisma } from "../config/prisma.js"
-import type { MembershipPlanInput, MembershipRewardInput } from "../types/membership.js"
+import type { MembershipInput, MembershipPlanInput, MembershipRewardInput } from "../types/membership.js"
 
 
 export const getAllMembers = async () => {
     try {
-        let memberships = await prisma.membership.findMany();
+        let memberships = await prisma.membership.findMany({
+            include: {
+                membershipPlan: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
         return memberships;
     } catch (e) {
         console.log("Error at membership service: ", e)
         return null
     }
 
+}
+
+export const addMember = async (membership: MembershipInput) => {
+    try {
+        const created = await prisma.membership.create({
+            data: membership,
+            include: {
+                membershipPlan: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
+        return created;
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
+export const getPlanById = async (id: string) => {
+    try {
+        return await prisma.membershipPlan.findUnique({
+            where: { id },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
 }
 
 
@@ -35,7 +75,27 @@ export const addAPlan = async (membershipPlan: MembershipPlanInput) => {
     }
 }
 
+export const getAllRewards = async () => {
+    try {
+        const rewards = await prisma.membershipReward.findMany({
+            include: {
+                membershipPlan: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
+        return rewards;
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
 export const addReward = async (membershipReward: MembershipRewardInput) => {
+    console.log(membershipReward);
     try {
         const reward = await prisma.membershipReward.create({
             data: membershipReward
@@ -47,6 +107,39 @@ export const addReward = async (membershipReward: MembershipRewardInput) => {
     }
 }
 
+export const deleteMemberById = async (id: string) => {
+    try {
+        return await prisma.membership.delete({
+            where: { id },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
+export const deletePlanById = async (id: string) => {
+    try {
+        return await prisma.membershipPlan.delete({
+            where: { id },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
+export const deleteRewardById = async (id: string) => {
+    try {
+        return await prisma.membershipReward.delete({
+            where: { id },
+        });
+    } catch (e) {
+        console.log("Error at membership service: ", e);
+        return null;
+    }
+}
+
 export {
-    MembershipPlanInput, MembershipRewardInput
+    MembershipInput, MembershipPlanInput, MembershipRewardInput
 }

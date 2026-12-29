@@ -1,3 +1,10 @@
+export interface MembershipInput {
+    email: string,
+    phoneNumber: string,
+    membershipPlanId: string,
+    expiryDate: Date,
+    isActive?: boolean
+}
 export interface MembershipRewardInput {
     name: string,
     slug: string,

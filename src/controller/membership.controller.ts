@@ -1,6 +1,17 @@
 import type { Request, Response } from "express";
-import { getAllMembers, addAPlan, getAllPlans } from "../services/memebership.service.js";
-import type { MembershipPlanInput } from "../services/memebership.service.js"
+import {
+    getAllMembers,
+    addMember,
+    deleteMemberById,
+    getPlanById,
+    addAPlan,
+    getAllPlans,
+    deletePlanById,
+    addReward,
+    getAllRewards,
+    deleteRewardById,
+} from "../services/memebership.service.js";
+import type { MembershipInput, MembershipPlanInput, MembershipRewardInput } from "../services/memebership.service.js"
 import { generateSlug } from "../utils/slugGenerator.js";
 export const fetchAllMembers = async (req: Request, res: Response) => {
     let members = await getAllMembers();
@@ -14,8 +25,49 @@ export const fetchAllMembers = async (req: Request, res: Response) => {
     });
 }
 export const addAMember = async (req: Request, res: Response) => {
+    try {
+        const { email, phoneNumber, membershipPlanId, expiryDate, isActive } = req.body;
 
-    res.json({ message: "added a member" });
+        if (!phoneNumber || !membershipPlanId) {
+            return res.status(400).json({
+                message: "Phone number and membership plan must be provided",
+            });
+        }
+
+        const plan = await getPlanById(membershipPlanId);
+        if (!plan) {
+            return res.status(404).json({
+                message: "Membership plan not found",
+            });
+        }
+
+        const parsedExpiry = expiryDate ? new Date(expiryDate) : null;
+        const computedExpiry =
+            parsedExpiry && !Number.isNaN(parsedExpiry.getTime())
+                ? parsedExpiry
+                : new Date(Date.now() + plan.duration * 1000);
+
+        const model: MembershipInput = {
+            email: typeof email === "string" ? email.trim() : "",
+            phoneNumber: String(phoneNumber).trim(),
+            membershipPlanId,
+            expiryDate: computedExpiry,
+        };
+
+        if (typeof isActive === "boolean") {
+            model.isActive = isActive;
+        }
+
+        const member = await addMember(model);
+        if (!member) {
+            return res.status(500).json({ message: "Failed to add member" });
+        }
+
+        return res.status(201).json({ message: "Added a member", data: member });
+    } catch (e) {
+        console.log("Error At Membership Controller", e);
+        return res.status(500).json({ message: "Failed to add member" });
+    }
 }
 export const fetchAllPlans = async (req: Request, res: Response) => {
     let plans = await getAllPlans();
@@ -53,38 +105,83 @@ export const handleAddAPlan = async (req: Request, res: Response) => {
 }
 
 export const fetchAllRewards = async (req: Request, res: Response) => {
-    res.json({ message: "Fetched all rewards" });
+    const rewards = await getAllRewards();
+    if (!rewards) {
+        return res.status(500).json({ message: "Failed to fetch rewards." });
+    }
+    return res.status(200).json({ data: rewards });
 }
-type MembershipRewardRequest = {
-    name: string,
-    slug: string,
-    description: string,
-    rewardType?: string,
-    quantity?: number,
-}
-export const addAReward = async (req: Request, res: Response) => {
-    const {
-        name, description, rewardType, quantity, membershipPlanId,
-    } = req.body;
 
-    let model: MembershipRewardRequest = {
-        name: "",
-        slug: "",
-        description: ""
+export const addAReward = async (req: Request, res: Response) => {
+    try {
+        const {
+            name, description, rewardType, quantity, membershipPlanId, isPublished,
+        } = req.body;
+
+        if (!name || !description || !membershipPlanId) {
+            return res.status(400).json({
+                message: "Name, description and membership plan must be provided"
+            });
+        }
+
+        const model: MembershipRewardInput = {
+            name,
+            slug: generateSlug(name),
+            description,
+            membershipPlanId,
+        };
+
+        if (rewardType) {
+            model.rewardType = rewardType;
+        }
+        if (quantity !== undefined && quantity !== null) {
+            model.quantity = Number(quantity);
+        }
+        if (typeof isPublished === "boolean") {
+            model.isPublished = isPublished;
+        }
+
+        const reward = await addReward(model);
+        if (!reward) {
+            return res.status(500).json({ message: "Failed to add reward" });
+        }
+
+        return res.status(201).json({ message: "Added A Reward", data: reward });
+    } catch (e) {
+        console.log("Error At Membership Controller", e);
+        return res.status(500).json({ message: "Failed to Add Reward" });
     }
-    if (!name || !description || !membershipPlanId) {
-        return res.json({
-            message: "Name, description and membership plan must be provided"
-        });
-    }
-    model.name = name;
-    model.slug = generateSlug(name);
-    model.description = description;
-    if (rewardType) {
-        model.rewardType = rewardType
-    }
-    if (quantity) {
-        model.quantity = quantity
-    }
-    res.json({ message: "Added A Reward" });
 }
+
+const handleDeleteById = async (
+    req: Request,
+    res: Response,
+    entityName: string,
+    deleteFn: (id: string) => Promise<unknown | null>
+) => {
+    try {
+        const { id } = req.params;
+        if (!id || typeof id !== "string") {
+            return res.status(400).json({ message: `${entityName} id is required` });
+        }
+
+        const deleted = await deleteFn(id);
+        if (!deleted) {
+            return res.status(404).json({ message: `${entityName} not found or failed to delete` });
+        }
+
+        return res.status(200).json({ message: `${entityName} deleted successfully`, data: deleted });
+    } catch (e) {
+        console.log("Error At Membership Controller", e);
+        return res.status(500).json({ message: `Failed to delete ${entityName.toLowerCase()}` });
+    }
+}
+
+export const deleteMember = (req: Request, res: Response) =>
+    handleDeleteById(req, res, "Member", deleteMemberById);
+
+export const deletePlan = (req: Request, res: Response) =>
+    handleDeleteById(req, res, "Plan", deletePlanById);
+
+export const deleteReward = (req: Request, res: Response) =>
+    handleDeleteById(req, res, "Reward", deleteRewardById);
